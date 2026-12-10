@@ -1,0 +1,7 @@
+.venv/
+.env
+data/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+node_modules/
