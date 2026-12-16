@@ -8,6 +8,7 @@ dependencies = []
 members = [
     "packages/llm-core",
     "apps/api",
+    "packages/orderpilot",
 ]
 
 [dependency-groups]
