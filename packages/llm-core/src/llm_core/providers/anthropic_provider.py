@@ -3,6 +3,7 @@ from pydantic import ValidationError
 
 from ..types import InvalidOutputError, RetryableError, T, Usage
 
+_TOOL_NAME = "respond"
 _RETRYABLE = (anthropic.RateLimitError, anthropic.APITimeoutError,
               anthropic.APIConnectionError, anthropic.InternalServerError)
 
@@ -19,7 +20,7 @@ class AnthropicProvider:
     def structured(self, *, model: str, system: str, user: str, schema: type[T],
                    max_tokens: int, timeout: float) -> tuple[T, Usage]:
         tool = {
-            "name": "responder",
+            "name": _TOOL_NAME,
             "description": f"Returns the result in the {schema.__name__} format.",
             "input_schema": schema.model_json_schema(),
         }
@@ -27,7 +28,7 @@ class AnthropicProvider:
             resp = self.client.messages.create(
                 model=model, system=system, max_tokens=max_tokens, timeout=timeout,
                 messages=[{"role": "user", "content": user}],
-                tools=[tool], tool_choice={"type": "tool", "name": "responder"},
+                tools=[tool], tool_choice={"type": "tool", "name": _TOOL_NAME},
             )
         except _RETRYABLE as e:
             raise RetryableError(str(e)) from e
