@@ -4,17 +4,17 @@ import openai
 from pydantic import ValidationError
 
 from ..types import InvalidOutputError, RetryableError, T, Usage
-from .openai_provider import _RETRYABLE  # mesmo SDK, mesmos erros
+from .openai_provider import _RETRYABLE  # same SDK, same errors
 
 
 class OpenRouterProvider:
-    """Saída estruturada via Chat Completions (API compatível com OpenAI).
-    require_parameters faz o OpenRouter só rotear para hosts que suportam response_format."""
+    """Structured output via Chat Completions (OpenAI-compatible API).
+    require_parameters makes OpenRouter route only to hosts that support response_format."""
 
     name = "openrouter"
 
     def __init__(self, client: openai.OpenAI | None = None):
-        # os.environ[...] falha alto: sem isso o SDK usaria OPENAI_API_KEY em silêncio.
+        # os.environ[...] fails loudly: otherwise the SDK would silently use OPENAI_API_KEY.
         self.client = client or openai.OpenAI(
             base_url="https://openrouter.ai/api/v1",
             api_key=os.environ["OPENROUTER_API_KEY"],
@@ -37,5 +37,5 @@ class OpenRouterProvider:
 
         parsed = resp.choices[0].message.parsed
         if parsed is None:
-            raise InvalidOutputError("A resposta veio vazia ou foi recusada.")
+            raise InvalidOutputError("The response was empty or refused.")
         return parsed, Usage(resp.usage.prompt_tokens, resp.usage.completion_tokens)

@@ -4,8 +4,8 @@ from ..types import InvalidOutputError, T, Usage
 
 
 class FakeProvider:
-    """Provedor falso para testes: devolve respostas pré-definidas, em ordem.
-    Cada item é um dict (saída do modelo) ou uma exceção (falha simulada)."""
+    """Fake provider for tests: returns predefined responses, in order.
+    Each item is a dict (model output) or an exception (simulated failure)."""
 
     name = "fake"
 

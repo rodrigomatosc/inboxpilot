@@ -9,7 +9,7 @@ class Triage(BaseModel):
     needs_reply: bool
 
 
-PRICES = {"fake:m1": (1.0, 5.0)}  # USD por 1M de tokens (só para teste)
+PRICES = {"fake:m1": (1.0, 5.0)}  # USD per 1M tokens (test only)
 
 
 def make_client(responses):
@@ -18,16 +18,16 @@ def make_client(responses):
 
 
 def test_returns_validated_object_and_cost():
-    client, _ = make_client([{"category": "pedido", "needs_reply": True}])
+    client, _ = make_client([{"category": "request", "needs_reply": True}])
     result = client.structured(model="fake:m1", system="s", user="u", schema=Triage)
-    assert result.data == Triage(category="pedido", needs_reply=True)
+    assert result.data == Triage(category="request", needs_reply=True)
     assert result.usage.input_tokens == 1_000
     # 1000 * 1.0/1M + 200 * 5.0/1M = 0.002
     assert result.cost_usd == pytest.approx(0.002)
 
 
 def test_invalid_output_is_not_silently_accepted():
-    client, _ = make_client([{"category": "pedido"}])  # falta needs_reply
+    client, _ = make_client([{"category": "request"}])  # missing needs_reply
     with pytest.raises(InvalidOutputError):
         client.structured(model="fake:m1", system="s", user="u", schema=Triage)
 
@@ -35,12 +35,12 @@ def test_invalid_output_is_not_silently_accepted():
 def test_missing_price_fails_loudly():
     fake = FakeProvider([{"category": "x", "needs_reply": False}])
     client = LLMClient({"fake": fake}, prices={})
-    with pytest.raises(ValueError, match="Preço não configurado"):
+    with pytest.raises(ValueError, match="No price configured"):
         client.structured(model="fake:m1", system="s", user="u", schema=Triage)
 
 
 def test_provider_errors_propagate_for_now():
-    # Na segunda-feira isto vira retry + fallback.
+    # This becomes retry + fallback later.
     client, _ = make_client([RetryableError("429")])
     with pytest.raises(RetryableError):
         client.structured(model="fake:m1", system="s", user="u", schema=Triage)

@@ -14,7 +14,7 @@ class Triage(BaseModel):
 
 
 def make_provider(result):
-    """Stub do SDK: parse devolve `result` (ou lança, se for exceção) e guarda os kwargs."""
+    """SDK stub: parse returns `result` (or raises it, if an exception) and records the kwargs."""
     calls = []
 
     def parse(**kwargs):
@@ -40,7 +40,7 @@ def call(provider):
 
 
 def test_returns_parsed_and_usage():
-    triage = Triage(category="pedido", needs_reply=True)
+    triage = Triage(category="request", needs_reply=True)
     provider, calls = make_provider(response(triage))
     assert call(provider) == (triage, Usage(10, 3))
     assert calls[0]["extra_body"] == {"provider": {"require_parameters": True}}

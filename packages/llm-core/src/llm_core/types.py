@@ -15,19 +15,19 @@ class Usage:
 @dataclass(frozen=True)
 class LLMResult(Generic[T]):
     data: T
-    model: str  # "provedor:modelo"
+    model: str  # "provider:model"
     usage: Usage
     cost_usd: float
     latency_ms: int
 
 
 class LLMError(Exception):
-    """Erro base do llm-core."""
+    """Base error for llm-core."""
 
 
 class RetryableError(LLMError):
-    """Falha temporária do provedor (429, 5xx, timeout, rede). Vale tentar de novo."""
+    """Transient provider failure (429, 5xx, timeout, network). Worth retrying."""
 
 
 class InvalidOutputError(LLMError):
-    """O modelo respondeu, mas a saída não passou na validação do schema."""
+    """The model responded, but the output failed schema validation."""

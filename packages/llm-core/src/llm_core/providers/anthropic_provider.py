@@ -8,8 +8,8 @@ _RETRYABLE = (anthropic.RateLimitError, anthropic.APITimeoutError,
 
 
 class AnthropicProvider:
-    """Saída estruturada via tool use: o modelo é obrigado a 'chamar' uma ferramenta
-    cujo input_schema é o JSON schema do modelo Pydantic."""
+    """Structured output via tool use: the model is forced to 'call' a tool
+    whose input_schema is the Pydantic model's JSON schema."""
 
     name = "anthropic"
 
@@ -20,7 +20,7 @@ class AnthropicProvider:
                    max_tokens: int, timeout: float) -> tuple[T, Usage]:
         tool = {
             "name": "responder",
-            "description": f"Devolve o resultado no formato {schema.__name__}.",
+            "description": f"Returns the result in the {schema.__name__} format.",
             "input_schema": schema.model_json_schema(),
         }
         try:
@@ -34,7 +34,7 @@ class AnthropicProvider:
 
         block = next((b for b in resp.content if b.type == "tool_use"), None)
         if block is None:
-            raise InvalidOutputError("A resposta não trouxe a chamada da ferramenta.")
+            raise InvalidOutputError("The response did not include the tool call.")
         try:
             data = schema.model_validate(block.input)
         except ValidationError as e:

@@ -8,8 +8,8 @@ _RETRYABLE = (openai.RateLimitError, openai.APITimeoutError,
 
 
 class OpenAIProvider:
-    """Saída estruturada via Responses API: o SDK converte o modelo Pydantic em
-    JSON schema e devolve o objeto já validado em `output_parsed`."""
+    """Structured output via the Responses API: the SDK converts the Pydantic model to
+    JSON schema and returns the already validated object in `output_parsed`."""
 
     name = "openai"
 
@@ -29,5 +29,5 @@ class OpenAIProvider:
             raise InvalidOutputError(str(e)) from e
 
         if resp.output_parsed is None:
-            raise InvalidOutputError("A resposta veio vazia ou foi recusada.")
+            raise InvalidOutputError("The response was empty or refused.")
         return resp.output_parsed, Usage(resp.usage.input_tokens, resp.usage.output_tokens)

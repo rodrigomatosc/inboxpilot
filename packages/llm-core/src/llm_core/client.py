@@ -6,7 +6,7 @@ from .types import LLMResult, T
 
 
 class LLMClient:
-    """Ponto único de acesso a LLMs. Os projetos só conversam com esta classe."""
+    """Single entry point to LLMs. Projects only talk to this class."""
 
     def __init__(self, providers: dict[str, Provider], prices: Prices):
         self.providers = providers
